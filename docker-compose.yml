@@ -1,0 +1,27 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - "7860:8080"
+    volumes:
+      - ./open-webui-data:/app/backend/data
+    environment:
+      - OPENAI_API_BASE_URL=http://host.docker.internal:8080/v1
+      - OPENAI_API_KEY=sk-dummy  # llama.cpp ignores this anyway
+      - WEB_SEARCH_ENGINE=searxng
+      - WEB_SEARCH_URL=http://searxng:8080/search
+    # No depends_on needed anymore
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    ports:
+      - "8888:8080"
+    volumes:
+      - ./searxng-data:/etc/searxng
+    environment:
+      - BASE_URL=http://localhost:8888/
+      - INSTANCE_NAME="My SearXNG"
